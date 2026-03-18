@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "CP Problem Explainer",
+  "version": "1.0",
+  "description": "Explains competitive programming problems using Claude AI",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://codeforces.com/problemset/problem/*/*",
+        "*://codeforces.com/contest/*/problem/*"
+      ],
+      "js": ["content.js"],
+      "css": ["button.css"]
+    }
+  ]
+}
