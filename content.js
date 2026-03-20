@@ -1,12 +1,48 @@
-// This script runs automatically on Codeforces problem pages.
-// Right now it just injects a button — nothing more.
+// Injects a button on Codeforces problem pages.
+// When clicked, the button expands into a side panel showing the AI explanation.
 
+// Button
 const button = document.createElement("button");
 button.id = "cp-explainer-btn";
 button.textContent = "Explain this problem";
-
 document.body.appendChild(button);
 
+// Panel
+const panel = document.createElement("div");
+panel.id = "cp-explainer-panel";
+panel.innerHTML = `
+  <div id="cp-explainer-header">
+    <span>Problem Explanation</span>
+    <button id="cp-explainer-close">✕</button>
+  </div>
+  <div id="cp-explainer-content">
+    <p id="cp-explainer-loading">Analyzing problem...</p>
+  </div>
+`;
+document.body.appendChild(panel);
+
+// Open panel when button is clicked
 button.addEventListener("click", () => {
-  alert("Coming soon: explanation will appear here.");
+  button.style.display = "none";
+  panel.classList.add("open");
+
+  // Placeholder — will be replaced with real Claude response later
+  setTimeout(() => {
+    document.getElementById("cp-explainer-loading").style.display = "none";
+    document.getElementById("cp-explainer-content").innerHTML = `
+      <p>This is where the explanation will appear.</p>
+      <p>Claude will break down the problem step by step.</p>
+    `;
+  }, 1500);
+});
+
+// Close panel
+document.getElementById("cp-explainer-close").addEventListener("click", () => {
+  panel.classList.remove("open");
+  button.style.display = "block";
+
+  // Reset panel content for next time
+  document.getElementById("cp-explainer-content").innerHTML = `
+    <p id="cp-explainer-loading">Analyzing problem...</p>
+  `;
 });
