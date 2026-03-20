@@ -46,3 +46,37 @@ document.getElementById("cp-explainer-close").addEventListener("click", () => {
     <p id="cp-explainer-loading">Analyzing problem...</p>
   `;
 });
+
+// Parser
+function parseProblem() {
+  const statementEl = document.querySelector(".problem-statement");
+
+  const knownSections = [".header", ".input-specification", ".output-specification", ".sample-tests", ".note"];
+  const textDiv = statementEl
+    ? [...statementEl.querySelectorAll(":scope > div")]
+        .find((div) => !knownSections.some((cls) => div.matches(cls)))
+    : null;
+
+  const statementText = textDiv
+    ? [...textDiv.querySelectorAll("p")].map((p) => p.textContent.trim()).join("\n\n")
+    : "Statement not found";
+
+  const inputEl = document.querySelector(".input-specification");
+  const inputText = inputEl
+    ? [...inputEl.querySelectorAll("p")].map((p) => p.textContent.trim()).join("\n\n")
+    : "Input not found";
+
+  const outputEl = document.querySelector(".output-specification");
+  const outputText = outputEl
+    ? [...outputEl.querySelectorAll("p")].map((p) => p.textContent.trim()).join("\n\n")
+    : "Output not found";
+
+  const examples = [...document.querySelectorAll(".sample-test")].map((test) => ({
+    input: test.querySelector(".input pre")?.textContent.trim() ?? "",
+    output: test.querySelector(".output pre")?.textContent.trim() ?? "",
+  }));
+
+  return { statementText, inputText, outputText, examples };
+}
+
+console.log(parseProblem());
