@@ -21,23 +21,66 @@ panel.innerHTML = `
 `;
 document.body.appendChild(panel);
 
-// Cached explanation — only parse (and later call Claude) once per page load
+// Stores the explanation after the first click so we don't call Claude again on the same problem
 let cachedContent = null;
 
 // Open panel when button is clicked
-button.addEventListener("click", () => {
+button.addEventListener("click", async () => {
   button.style.display = "none";
   panel.classList.add("open");
 
   if (cachedContent) return;
 
   const problem = parseProblem();
-  console.log(problem);
-
-  // Placeholder — Claude API call will go here
-  cachedContent = `<p>Problem parsed. Ready to send to Claude.</p>`;
-  document.getElementById("cp-explainer-content").innerHTML = cachedContent;
+  await explainProblem(problem);
 });
+
+// Sends the parsed problem to Claude and displays the explanation in the panel
+async function explainProblem(problem) {
+  const userMessage = `
+Problem statement:
+${problem.statementText}
+
+Input format:
+${problem.inputText}
+
+Output format:
+${problem.outputText}
+  `.trim();
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": CONFIG.ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1024,
+      system: `You are a competitive programming tutor explaining problems to beginners.
+Do NOT solve the problem or write code.
+Structure your explanation in exactly these 4 sections:
+1. What is the problem actually asking? (restate in plain English, ignore the story/fluff)
+2. The key observation (the one insight that unlocks the problem)
+3. How to approach it step by step (walk through the logic using the sample input as an example)
+4. Why this approach works (intuition — not just the algorithm name, but WHY it fits)
+Keep language simple. Avoid jargon. Explain like the reader has never seen this type of problem before.`,
+      messages: [{ role: "user", content: userMessage }],
+    }),
+  });
+
+  const data = await response.json();
+  const text = data.content[0].text;
+
+  cachedContent = text
+    .split("\n")
+    .map((line) => `<p>${line}</p>`)
+    .join("");
+
+  document.getElementById("cp-explainer-content").innerHTML = cachedContent;
+}
 
 // Close panel
 document.getElementById("cp-explainer-close").addEventListener("click", () => {
