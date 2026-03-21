@@ -21,30 +21,28 @@ panel.innerHTML = `
 `;
 document.body.appendChild(panel);
 
+// Cached explanation — only parse (and later call Claude) once per page load
+let cachedContent = null;
+
 // Open panel when button is clicked
 button.addEventListener("click", () => {
   button.style.display = "none";
   panel.classList.add("open");
 
-  // Placeholder — will be replaced with real Claude response later
-  setTimeout(() => {
-    document.getElementById("cp-explainer-loading").style.display = "none";
-    document.getElementById("cp-explainer-content").innerHTML = `
-      <p>This is where the explanation will appear.</p>
-      <p>Claude will break down the problem step by step.</p>
-    `;
-  }, 1500);
+  if (cachedContent) return;
+
+  const problem = parseProblem();
+  console.log(problem);
+
+  // Placeholder — Claude API call will go here
+  cachedContent = `<p>Problem parsed. Ready to send to Claude.</p>`;
+  document.getElementById("cp-explainer-content").innerHTML = cachedContent;
 });
 
 // Close panel
 document.getElementById("cp-explainer-close").addEventListener("click", () => {
   panel.classList.remove("open");
   button.style.display = "block";
-
-  // Reset panel content for next time
-  document.getElementById("cp-explainer-content").innerHTML = `
-    <p id="cp-explainer-loading">Analyzing problem...</p>
-  `;
 });
 
 // Parser
@@ -78,5 +76,3 @@ function parseProblem() {
 
   return { statementText, inputText, outputText, examples };
 }
-
-console.log(parseProblem());
